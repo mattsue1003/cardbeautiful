@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美容靈性照護小卡片</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 自訂字體和全局樣式 */
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            -webkit-tap-highlight-color: transparent; /* 移除行動裝置點擊高亮 */
+        }
+        
+        /* * 3D 翻轉效果所需樣式
+         * .scene 負責 3D 視角
+         * .card 負責翻轉動畫
+         * .card__face 是卡片的正面和背面
+        */
+
+        /* 3D 舞台 */
+        .scene {
+            width: 300px;
+            height: 420px;
+            perspective: 1000px; /* 景深 */
+        }
+
+        /* 卡片本體 */
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            border-radius: 1rem; /* 圓角 */
+        }
+
+        /* 卡片翻轉時的狀態 (現在 'is-flipped' 代表顯示背面) */
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* 卡片的每一個面 (正面 & 背面) */
+        .card__face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* Safari */
+            backface-visibility: hidden; /* 隱藏背面 */
+            border-radius: 1rem; /* 圓角 */
+            overflow: hidden; /* 確保內容不超出圓角 */
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); /* 陰影 */
+        }
+
+        /* 卡片正面 (訊息面) */
+        .card__face--front {
+            background: linear-gradient(135deg, #f0fdf4, #a7f3d0); /* 淡綠色漸層 */
+            color: #065f46; /* 深綠色文字 */
+            /* 預設是 0 度，但我們希望它在背面 */
+        }
+
+        /* 卡片背面 (圖案面) - 基礎樣式 */
+        .card__face--back {
+            /* 顏色將由 JS 控制 */
+            color: white; /* 預設圖示顏色，會被覆蓋 */
+            transform: rotateY(180deg);
+        }
+
+        /* 5種背面圖案 (由 JS 隨機選取) */
+        .card-back-1 {
+            background: linear-gradient(135deg, #f3e8ff, #d8b4fe); /* 淡紫色 */
+            color: #581c87;
+        }
+        .card-back-2 {
+            background: linear-gradient(135deg, #fefce8, #fde047); /* 鵝黃色 */
+            color: #854d0e;
+        }
+        .card-back-3 {
+            background: linear-gradient(135deg, #fef2f2, #fca5a5); /* 淡粉紅 */
+            color: #991b1b;
+        }
+        .card-back-4 {
+            background: linear-gradient(135deg, #eff6ff, #93c5fd); /* 淡藍色 */
+            color: #1e3a8a;
+        }
+        .card-back-5 {
+            background: linear-gradient(135deg, #f7fee7, #bef264); /* 萊姆綠 */
+            color: #3f6212;
+        }
+
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="max-w-md w-full text-center">
+        <h1 class="text-3xl font-bold text-purple-800 mb-2">美容靈性照護</h1>
+        <p class="text-lg text-gray-600 mb-6">點擊卡片，抽取今日的靈性指引</p>
+
+        <!-- 3D 翻轉卡片場景 -->
+        <div class="scene mx-auto">
+            <div id="card" class="card">
+                <!-- 卡片正面 (訊息面) -->
+                <div class="card__face card__face--front flex items-center justify-center p-8">
+                    <p id="message" class="text-xl font-semibold leading-relaxed"></p>
+                </div>
+                
+                <!-- 卡片背面 (圖案面) -->
+                <div id="card-back-face" class="card__face card__face--back flex flex-col items-center justify-center p-6">
+                    <!-- 簡易的蓮花 SVG 圖示 -->
+                    <svg class="w-24 h-24 opacity-70" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z" fill="currentColor"/>
+                        <path d="M12 6C9.24 6 7 8.24 7 11C7 13.76 9.24 16 12 16C14.76 16 17 13.76 17 11C17 8.24 14.76 6 12 6ZM12 14C10.34 14 9 12.66 9 11C9 9.34 10.34 8 12 8C13.66 8 15 9.34 15 11C15 12.66 13.66 14 12 14Z" fill="currentColor"/>
+                        <path d="M18.36 5.64C16.95 4.23 14.59 3.41 12 3.41C9.41 3.41 7.05 4.23 5.64 5.64C4.23 7.05 3.41 9.41 3.41 12C3.41 14.59 4.23 16.95 5.64 18.36C7.05 19.77 9.41 20.59 12 20.59C14.59 20.59 16.95 19.77 18.36 18.36C19.77 16.95 20.59 14.59 20.59 12C20.59 9.41 19.77 7.05 18.36 5.64ZM12 18C8.69 18 6 15.31 6 12C6 8.69 8.69 6 12 6C15.31 6 18 8.69 18 12C18 15.31 15.31 18 12 18Z" fill="currentColor"/>
+                    </svg>
+                    <p class="mt-4 text-lg">點我翻開</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 重設按鈕 -->
+        <button id="resetButton" class="mt-6 px-6 py-2 bg-purple-600 text-white rounded-lg shadow-md hover:bg-purple-700 transition-colors duration-300">
+            再抽一張
+        </button>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const messageElement = document.getElementById('message');
+        const resetButton = document.getElementById('resetButton');
+        const cardBackFace = document.getElementById('card-back-face'); // 卡片背面元素
+        let currentMessage = '';
+
+        // 靈性小語資料庫
+        const messages = [
+            "深呼吸，感受當下的平靜與美好。",
+            "妳的美麗，由內而外綻放。",
+            "愛自己，是終身美麗的開始。",
+            "允許自己放鬆，所有的美好正在靠近妳。",
+            "妳值得被溫柔對待，首先由妳自己開始。",
+            "感恩身體的每一個細胞，它們正為妳努力運作。",
+            "妳的微笑是世界上最美的風景。",
+            "放下焦慮，妳的靈魂知道答案。",
+            "每一次的保養，都是一次與自己連結的儀式。",
+            "靜心聆聽，妳內在的聲音正指引著妳。"
+        ];
+
+        // 5種背面圖案的 class 名稱
+        const backPatterns = ['card-back-1', 'card-back-2', 'card-back-3', 'card-back-4', 'card-back-5'];
+
+        // 隨機選取一句話
+        function getNewMessage() {
+            let randomIndex = Math.floor(Math.random() * messages.length);
+            let newMessage = messages[randomIndex];
+            
+            // 確保不會連續抽到同一張
+            while (newMessage === currentMessage && messages.length > 1) {
+                randomIndex = Math.floor(Math.random() * messages.length);
+                newMessage = messages[randomIndex];
+            }
+            currentMessage = newMessage;
+            return currentMessage;
+        }
+
+        // 設置一張新卡 (新訊息 + 新背面圖案)
+        function setupNewCard() {
+            // 1. 設置新訊息 (在正面)
+            messageElement.textContent = getNewMessage();
+
+            // 2. 設置新背面圖案
+            let randomPattern = backPatterns[Math.floor(Math.random() * backPatterns.length)];
+            // 移除所有舊的圖案 class
+            cardBackFace.classList.remove(...backPatterns);
+            // 添加新的圖案 class
+            cardBackFace.classList.add(randomPattern);
+        }
+
+        // 翻轉卡片的函數 (點擊背面，翻到正面)
+        function showFront() {
+            // 只有在卡片是背面時 (is-flipped)，才移除 class 來翻到正面
+            if (card.classList.contains('is-flipped')) {
+                card.classList.remove('is-flipped');
+            }
+        }
+
+        // 點擊卡片時 -> 顯示正面 (訊息)
+        card.addEventListener('click', showFront);
+
+        // 點擊 "再抽一張" 按鈕
+        resetButton.addEventListener('click', function(e) {
+            e.stopPropagation(); // 防止觸發卡片本身的點擊事件
+            
+            // 1. 檢查卡片是否在正面
+            if (!card.classList.contains('is-flipped')) {
+                // 如果在正面，先翻回背面
+                card.classList.add('is-flipped');
+                
+                // 等待翻轉動畫過半 (約 400ms)，再設置新卡片內容
+                // 這樣翻轉時才不會看到舊內容
+                setTimeout(setupNewCard, 400);
+            } else {
+                // 2. 如果已經在背面，直接設置新卡片 (背面圖案會直接改變)
+                setupNewCard();
+            }
+        });
+
+        // --- 頁面初始加載 ---
+        // 1. 設置第一張卡 (訊息和背面)
+        setupNewCard();
+        // 2. 立即將卡片翻到背面 (加上 'is-flipped' class)
+        // 因為這是在載入時, 不會有動畫, 它會直接顯示為背面
+        card.classList.add('is-flipped');
+
+    </script>
+
+</body>
+</html>
